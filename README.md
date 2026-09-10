@@ -207,8 +207,3 @@ This repository is intended to showcase the platform’s architecture, features,
 ## Future Improvements
 
 * Marketplace for independent detailing businesses
-
-```
-
-One small improvement I made is wording the privacy section as **“not publicly available”** rather than saying the code “cannot be shared,” which sounds more professional and avoids implying a legal restriction unless one actually exists.
-```
