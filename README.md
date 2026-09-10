@@ -1,8 +1,10 @@
 # Black Label Detailing
 
-A full-stack car detailing booking platform built to manage customer appointments, payments, employee availability, and business operations.
+Black Label Detailing is a full-stack car detailing booking and business management platform built to simplify appointment scheduling, payments, worker availability, and day-to-day operations.
 
-Customers can browse detailing services, view available appointment times, book services, and complete payments online. Administrators can manage bookings, worker availability, services, pricing, and payments through a dedicated dashboard.
+The platform allows customers to browse detailing services, view available appointment times, book services, and complete payments online. Administrators can manage bookings, employees, availability, pricing, payments, and business settings through a dedicated dashboard.
+
+A future expansion will introduce a **marketplace for smaller car detailing businesses**, allowing independent companies to manage their own services, bookings, workers, and customers through the same platform.
 
 ## Features
 
@@ -22,10 +24,27 @@ Customers can browse detailing services, view available appointment times, book 
 - Assign worker availability
 - Block unavailable time slots
 - Manage services, pricing, and duration
-- Configure business hours
-- View payments and revenue
+- Configure business hours and scheduling buffers
+- View payment history and revenue
 - Handle cancellations and refunds
-- Mark jobs as completed
+- Mark detailing jobs as completed
+
+## Upcoming Marketplace
+
+The platform is being expanded into a marketplace designed for smaller automotive detailing businesses.
+
+Planned marketplace features include:
+
+- Business-specific storefronts
+- Independent service and pricing management
+- Worker and availability management
+- Customer booking and payment processing
+- Business dashboards and analytics
+- Multi-business account support
+- Centralized marketplace discovery
+- Business onboarding and account management
+
+This will allow smaller detailing companies to access booking, payment, scheduling, and operational tools without needing to build their own software infrastructure.
 
 ## Tech Stack
 
@@ -96,3 +115,100 @@ EventBridge
     |
     v
 Scheduled Lambda Jobs
+````
+
+## Core Engineering
+
+### Double-Booking Prevention
+
+Booking requests use PostgreSQL transactions, constraints, and concurrency controls to prevent multiple customers from reserving the same appointment slot.
+
+### Payment Idempotency
+
+Stripe idempotency keys are used to prevent duplicate charges when payment requests are retried.
+
+### Booking and Payment Consistency
+
+The platform is designed to handle partial failures where a payment succeeds but the booking operation fails, reducing inconsistencies between payment and appointment records.
+
+### Payment Reconciliation
+
+Scheduled background jobs compare Stripe transactions with internal booking records to detect missed webhooks or inconsistent payment states.
+
+### Asynchronous Processing
+
+SQS and EventBridge support background workflows such as:
+
+* Booking confirmation emails
+* SMS notifications
+* Appointment reminders
+* Customer review requests
+* Payment reconciliation
+
+## Infrastructure
+
+AWS infrastructure is managed using Terraform, allowing resources to be version-controlled and deployed consistently.
+
+```text
+terraform/
+├── main.tf
+├── variables.tf
+├── outputs.tf
+├── lambda.tf
+├── api_gateway.tf
+├── rds.tf
+├── s3.tf
+├── cloudfront.tf
+├── sqs.tf
+├── cognito.tf
+└── iam.tf
+```
+
+## CI/CD
+
+GitHub Actions is used for continuous integration and deployment.
+
+```text
+Pull Request
+     |
+     v
+   Lint
+     |
+     v
+ Typecheck
+     |
+     v
+   Tests
+     |
+     v
+   Build
+     |
+     v
+Terraform / AWS Deployment
+```
+
+AWS authentication uses GitHub OIDC and IAM roles rather than long-lived AWS access keys.
+
+## Security
+
+* AWS IAM least-privilege permissions
+* GitHub OIDC authentication
+* AWS Secrets Manager for credentials and API keys
+* Cognito authentication for protected admin functionality
+* Stripe webhook signature verification
+* Server-side input validation
+
+## Privacy and Source Code
+
+This project is being developed for a real business, so the full source code is kept private to protect proprietary business logic, infrastructure configurations, authentication details, and other sensitive implementation information.
+
+This repository is intended to showcase the platform’s architecture, features, technologies, and engineering decisions without exposing private production code.
+
+## Future Improvements
+
+* Marketplace for independent detailing businesses
+
+```
+
+One small improvement I made is wording the privacy section as **“not publicly available”** rather than saying the code “cannot be shared,” which sounds more professional and avoids implying a legal restriction unless one actually exists.
+```
